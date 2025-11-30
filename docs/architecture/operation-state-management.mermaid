@@ -1,0 +1,47 @@
+graph TB
+    subgraph "Operation State Manager"
+        OSM[OperationStateManager]
+        
+        subgraph "Operation Lifecycle"
+            Created[Created]
+            Running[Running]
+            Paused[Paused]
+            Completed[Completed]
+            Failed[Failed]
+            Cancelled[Cancelled]
+            
+            Created --> Running
+            Running --> Paused
+            Paused --> Running
+            Running --> Completed
+            Running --> Failed
+            Running --> Cancelled
+        end
+        
+        subgraph "Operation State"
+            OS[OperationState]
+            OS --> OpId[operationId: string]
+            OS --> Tool[toolName: string]
+            OS --> Status[status: LifecycleStatus]
+            OS --> StartTime[startTime: ISO8601]
+            OS --> EndTime[endTime: ISO8601 or null]
+            OS --> Progress[progress: ProgressMetrics]
+            OS --> Result[result: any or null]
+            OS --> Error[error: ErrorResponse or null]
+            OS --> Partial[partialResults: any or null]
+        end
+        
+        subgraph "Resume Capability"
+            RC[ResumeCapability]
+            RC --> Checkpoint[checkpoint: Checkpoint]
+            RC --> ResumableOps[resumableOperations: Set]
+            
+            Checkpoint --> ChkData[data: any]
+            Checkpoint --> ChkTime[timestamp: ISO8601]
+            Checkpoint --> ChkStage[stage: string]
+        end
+    end
+    
+    OSM --> Created
+    OSM --> OS
+    OSM --> RC

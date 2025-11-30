@@ -1,6 +1,6 @@
 package validation
 
-import "github.com/thomasbellio/data-systems-mcp/schemas/core"
+import "github.com/thomasbellio/mcp-utils-schema/schemas/core"
 
 // Example progress notification
 progressNotification: core.#ProgressNotification & {

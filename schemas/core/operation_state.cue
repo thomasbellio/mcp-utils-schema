@@ -1,20 +1,20 @@
 package core
 
-import "github.com/thomasbellio/data-systems-mcp/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
 
 // #LifecycleStatus represents the lifecycle status of an operation
 #LifecycleStatus: "created" | "running" | "paused" | "completed" | "failed" | "cancelled"
 
 // #Checkpoint represents a savepoint for resuming operations
 #Checkpoint: {
-	data:      {...}
+	data: {...}
 	timestamp: base.#Timestamp
 	stage:     string
 }
 
 // #ResumeCapability defines whether an operation can be resumed
 #ResumeCapability: {
-	checkpoint:          #Checkpoint
+	checkpoint: #Checkpoint
 	resumableOperations: [...string]
 }
 
@@ -31,6 +31,6 @@ import "github.com/thomasbellio/data-systems-mcp/schemas/base"
 	endTime?:    base.#Timestamp
 	progress:    #ProgressMetrics
 	result?: {...}
-	error?:          #ErrorResponse
+	error?: #ErrorResponse
 	partialResults?: {...}
 }

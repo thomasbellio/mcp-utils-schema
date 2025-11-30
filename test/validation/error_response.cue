@@ -1,14 +1,14 @@
 package validation
 
-import "github.com/thomasbellio/data-systems-mcp/schemas/core"
+import "github.com/thomasbellio/mcp-utils-schema/schemas/core"
 
 // Example connection error
 connectionError: core.#ConnectionError & {
 	code:    1001
 	message: "Failed to connect to PostgreSQL database"
 	context: {
-		systemType:      "postgresql"
-		operation:       "connect"
+		systemType:       "postgresql"
+		operation:        "connect"
 		retriesAttempted: 3
 	}
 	suggestion: "Check that the database server is running and accessible"

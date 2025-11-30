@@ -1,0 +1,79 @@
+graph TB
+    subgraph "Error Code Hierarchy"
+        Root[ErrorCode]
+        
+        subgraph "Connection Errors (1xxx)"
+            ConnBase[1000: Connection Error]
+            ConnTimeout[1001: Connection Timeout]
+            ConnRefused[1002: Connection Refused]
+            ConnLost[1003: Connection Lost]
+            ConnSSL[1004: SSL/TLS Error]
+        end
+        
+        subgraph "Authentication Errors (2xxx)"
+            AuthBase[2000: Auth Error]
+            AuthInvalid[2001: Invalid Credentials]
+            AuthExpired[2002: Token Expired]
+            AuthInsufficient[2003: Insufficient Permissions]
+        end
+        
+        subgraph "Query Errors (3xxx)"
+            QueryBase[3000: Query Error]
+            QuerySyntax[3001: Syntax Error]
+            QueryTimeout[3002: Query Timeout]
+            QueryConstraint[3003: Constraint Violation]
+        end
+        
+        subgraph "Data Errors (4xxx)"
+            DataBase[4000: Data Error]
+            DataValidation[4001: Validation Error]
+            DataNotFound[4002: Not Found]
+            DataConflict[4003: Conflict]
+        end
+        
+        subgraph "System Errors (5xxx)"
+            SysBase[5000: System Error]
+            SysResource[5001: Resource Exhausted]
+            SysInternal[5002: Internal Error]
+            SysUnavailable[5003: Service Unavailable]
+        end
+        
+        subgraph "Operation Errors (6xxx)"
+            OpBase[6000: Operation Error]
+            OpCancelled[6001: Cancelled]
+            OpTimeout[6002: Timeout]
+            OpInvalid[6003: Invalid Operation]
+        end
+    end
+    
+    Root --> ConnBase
+    Root --> AuthBase
+    Root --> QueryBase
+    Root --> DataBase
+    Root --> SysBase
+    Root --> OpBase
+    
+    ConnBase --> ConnTimeout
+    ConnBase --> ConnRefused
+    ConnBase --> ConnLost
+    ConnBase --> ConnSSL
+    
+    AuthBase --> AuthInvalid
+    AuthBase --> AuthExpired
+    AuthBase --> AuthInsufficient
+    
+    QueryBase --> QuerySyntax
+    QueryBase --> QueryTimeout
+    QueryBase --> QueryConstraint
+    
+    DataBase --> DataValidation
+    DataBase --> DataNotFound
+    DataBase --> DataConflict
+    
+    SysBase --> SysResource
+    SysBase --> SysInternal
+    SysBase --> SysUnavailable
+    
+    OpBase --> OpCancelled
+    OpBase --> OpTimeout
+    OpBase --> OpInvalid

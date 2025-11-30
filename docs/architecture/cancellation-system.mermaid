@@ -1,0 +1,41 @@
+graph TB
+    subgraph "Cancellation System"
+        CS[Cancellation Service]
+        
+        subgraph "Cancellation Sources"
+            ClientCancel[Client Initiated]
+            ServerCancel[Server Initiated]
+            
+            ClientCancel --> UserAction[User Action]
+            ClientCancel --> Timeout[Client Timeout]
+            
+            ServerCancel --> ResourceLimit[Resource Limit]
+            ServerCancel --> ErrorThreshold[Error Threshold]
+            ServerCancel --> ServerTimeout[Server Timeout]
+        end
+        
+        subgraph "Cancellation Strategy"
+            Immediate[Immediate Stop]
+            Graceful[Graceful Shutdown]
+            AfterStep[Complete Current Step]
+            
+            Graceful --> SavePartial[Save Partial Results]
+            Graceful --> Cleanup[Cleanup Resources]
+            Graceful --> NotifyComplete[Notify Cancellation]
+        end
+        
+        subgraph "Cancellation State"
+            CancelToken[CancellationToken]
+            CancelToken --> Requested[isCancellationRequested: bool]
+            CancelToken --> Reason[reason: string]
+            CancelToken --> Source[source: client or server]
+            CancelToken --> Timestamp[timestamp: ISO8601]
+        end
+    end
+    
+    CS --> ClientCancel
+    CS --> ServerCancel
+    CS --> Immediate
+    CS --> Graceful
+    CS --> AfterStep
+    CS --> CancelToken

@@ -1,0 +1,63 @@
+graph TB
+    subgraph "Error Handling System"
+        EH[Error Handler]
+        
+        subgraph "Error Types"
+            ConnErr[Connection Error]
+            TimeoutErr[Timeout Error]
+            AuthErr[Authentication Error]
+            QueryErr[Query Error]
+            DataErr[Data Validation Error]
+            SystemErr[System Error]
+        end
+        
+        subgraph "Error Response Structure"
+            ER[ErrorResponse]
+            ER --> Code[code: ErrorCode]
+            ER --> Msg[message: string]
+            ER --> Ctx[context: ErrorContext]
+            ER --> Sug[suggestion: string]
+            ER --> Trace[trace: StackTrace]
+            ER --> Time[timestamp: ISO8601]
+        end
+        
+        subgraph "Error Context"
+            EC[ErrorContext]
+            EC --> SysType[systemType: string]
+            EC --> Op[operation: string]
+            EC --> Stage[stage: string]
+            EC --> Retries[retriesAttempted: number]
+            EC --> Custom[custom: Record]
+        end
+        
+        subgraph "Recovery Strategy"
+            RS[RecoveryStrategy]
+            RS --> FailFast[Fail Fast]
+            RS --> PartialSuccess[Partial Success]
+            RS --> RetryLogic[Retry with Backoff]
+            
+            RetryLogic --> MaxRetries[maxRetries: number]
+            RetryLogic --> BackoffMs[backoffMs: number]
+            RetryLogic --> Exponential[exponential: bool]
+        end
+        
+        subgraph "Partial Results"
+            PR[PartialResultState]
+            PR --> Success[successfulItems: array]
+            PR --> Failed[failedItems: array]
+            PR --> Errors[errors: Error array]
+            PR --> Resumable[resumable: bool]
+            PR --> ResumeToken[resumeToken: string]
+        end
+    end
+    
+    EH --> ConnErr
+    EH --> TimeoutErr
+    EH --> AuthErr
+    EH --> QueryErr
+    EH --> DataErr
+    EH --> SystemErr
+    EH --> ER
+    ER --> EC
+    EH --> RS
+    EH --> PR

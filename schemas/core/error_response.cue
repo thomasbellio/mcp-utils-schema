@@ -1,6 +1,6 @@
 package core
 
-import "github.com/thomasbellio/data-systems-mcp/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
 
 // #ErrorCode represents error codes in specific ranges
 // 1000-1999: Connection errors
@@ -31,21 +31,21 @@ import "github.com/thomasbellio/data-systems-mcp/schemas/base"
 
 // #ErrorContext provides dynamic context information for errors
 #ErrorContext: {
-	systemType?:      base.#SystemType
-	operation?:       string
-	stage?:           string
+	systemType?:       base.#SystemType
+	operation?:        string
+	stage?:            string
 	retriesAttempted?: int & >=0
 	...
 }
 
 // #ErrorResponse represents a structured error response
 #ErrorResponse: {
-	code:      #ErrorCode
-	message:   string & =~".+"  // Non-empty string
-	context?:  #ErrorContext
+	code:        #ErrorCode
+	message:     string & =~".+" // Non-empty string
+	context?:    #ErrorContext
 	suggestion?: string
-	trace?:    [...string]  // Optional trace with zero or more entries
-	timestamp: base.#Timestamp
+	trace?: [...string] // Optional trace with zero or more entries
+	timestamp:          base.#Timestamp
 }
 
 // #ConnectionError represents a connection error

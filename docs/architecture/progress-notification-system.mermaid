@@ -1,0 +1,47 @@
+graph TB
+    subgraph "Progress Notification System"
+        PN[Progress Notifier]
+        
+        subgraph "Base Progress Interface"
+            BPI[BaseProgressNotifier]
+            BPI --> Token[progressToken: string]
+            BPI --> OpId[operationId: string]
+            BPI --> Stage[stage: string]
+            BPI --> Prog[progress: ProgressMetrics]
+            BPI --> Msg[message: string]
+            BPI --> Meta[metadata: Record]
+        end
+        
+        subgraph "Progress Metrics"
+            PM[ProgressMetrics]
+            PM --> Current[current: number]
+            PM --> Total[total: number or null]
+            PM --> Unit[unit: string]
+            PM --> Percent[percentage: number]
+        end
+        
+        subgraph "Tool-Specific Notifiers"
+            SDN[SchemaDiscoveryNotifier]
+            RMN[RelationshipMapperNotifier]
+            SEN[SeedExecutionNotifier]
+        end
+        
+        subgraph "Verbosity Modes"
+            VM[VerbosityMode]
+            VM --> Coarse[coarse: minimal updates]
+            VM --> Normal[normal: standard updates]
+            VM --> Fine[fine: detailed updates]
+            VM --> Debug[debug: all events]
+        end
+    end
+    
+    PN --> BPI
+    BPI --> PM
+    PN --> SDN
+    PN --> RMN
+    PN --> SEN
+    PN --> VM
+    
+    SDN -.extends.-> BPI
+    RMN -.extends.-> BPI
+    SEN -.extends.-> BPI
