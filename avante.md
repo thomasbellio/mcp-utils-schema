@@ -1,72 +1,74 @@
-# MCP Data Intelligence - CUE Schema Module
+# MCP Utils Schema - Reusable MCP Utilities
 
 ## Project Overview
 
-This is the **schema definition module** for the MCP Data Intelligence system. All data structures, types, and validation rules are defined here using CUE (https://cuelang.org/). This module generates TypeScript types, JSON Schemas, and documentation that will be consumed by other modules in the system.
+This is a **reusable schema module** that defines cross-cutting concerns for Model Context Protocol (MCP) servers. This module provides standardized types for error handling, progress tracking, cancellation, operation state management, and notifications using CUE (https://cuelang.org/).
+
+**Repository**: https://github.com/thomasbellio/mcp-utils-schema
+
+This module is designed to be imported by any MCP server implementation, providing a consistent foundation for:
+- Error responses and handling
+- Progress notifications
+- Cancellation tokens
+- Operation lifecycle management
+- MCP protocol notifications
 
 ## Your Role
 
-You are building the foundational schema layer for a Model Context Protocol (MCP) server that enables AI agents to discover, analyze, and seed data across various data systems (PostgreSQL, Salesforce, MongoDB, etc.). Your schemas must be:
+You are building a **foundational utility library** that will be used across multiple MCP server projects. Your schemas must be:
 
 1. **Type-safe**: Strong validation with CUE's constraint system
-2. **Composable**: Reusable definitions across schemas
+2. **Composable**: Reusable definitions that can be easily imported
 3. **Multi-target**: Generate TypeScript, JSON Schema, and documentation
 4. **Well-documented**: Clear descriptions for all types and fields
+5. **Stable**: These are foundational types - they should be robust and backward-compatible
 
 ## Architecture Context
 
-Before implementing, review these architecture diagrams in `../docs/architecture/`:
+Before implementing, review these architecture diagrams in `docs/architecture/`:
 
-**Core Systems:**
-- `high-level-architecture.mermaid` - Overall system structure
+**Core Systems (Your Focus):**
 - `progress-notification-system.mermaid` - Progress tracking schemas
 - `cancellation-system.mermaid` - Cancellation token schemas
 - `error-handling-system.mermaid` - Error response schemas
 - `operation-state-management.mermaid` - Operation state schemas
 
 **Reference:**
-- `error-code-taxonomy.mermaid` - Error code ranges and structure
-- `mcp-tool-interface.mermaid` - MCP tool schemas
+- `error-code-taxonomy.mermaid` - Error code ranges and structure (1xxx-6xxx)
 
 ## Project Structure
 
-Create this structure:
+Your implementation should match this structure exactly:
 
 ```
 mcp-utils-schema/
 ├── cue.mod/
 │   └── module.cue                 # CUE module definition
 │
+├── docs/
+│   └── architecture/
+│       ├── cancellation-system.mermaid
+│       ├── error-code-taxonomy.mermaid
+│       ├── error-handling-system.mermaid
+│       ├── operation-state-management.mermaid
+│       └── progress-notification-system.mermaid
+│
 ├── schemas/
 │   ├── base/
-│   │   ├── primitives.cue         # Base types (Timestamp, IDs, etc.)
-│   │   ├── system_types.cue       # SystemType, VerbosityMode enums
-│   │   └── package.cue            # Package declaration
+│   │   ├── package.cue            # Package declaration
+│   │   ├── primitives.cue         # Base types (Timestamp, IDs, UUIDs)
+│   │   └── system_types.cue       # Enums (VerbosityMode, etc.)
 │   │
 │   ├── core/
+│   │   ├── package.cue            # Package declaration
 │   │   ├── error_response.cue     # Error handling types
 │   │   ├── progress_metrics.cue   # Progress notification types
 │   │   ├── cancellation_token.cue # Cancellation types
-│   │   ├── operation_state.cue    # Operation lifecycle types
-│   │   └── package.cue
-│   │
-│   ├── data/
-│   │   ├── entity.cue             # Entity and field definitions
-│   │   ├── relationship.cue       # Relationship graph types
-│   │   ├── aggregate.cue          # Aggregate definition types
-│   │   ├── seed_template.cue      # Seed execution types
-│   │   └── package.cue
-│   │
-│   ├── adapters/
-│   │   ├── adapter_config.cue     # Base adapter configuration
-│   │   ├── postgresql.cue         # PostgreSQL-specific types
-│   │   ├── salesforce.cue         # Salesforce-specific types
-│   │   └── package.cue
+│   │   └── operation_state.cue    # Operation lifecycle types
 │   │
 │   └── mcp/
-│       ├── tools.cue              # MCP tool definitions
-│       ├── notifications.cue      # MCP notification types
-│       └── package.cue
+│       ├── package.cue            # Package declaration
+│       └── notifications.cue      # MCP notification types
 │
 ├── scripts/
 │   ├── generate.sh                # Main generation script
@@ -78,17 +80,19 @@ mcp-utils-schema/
 ├── generated/                     # Generated files (git-ignored)
 │   ├── typescript/
 │   │   └── types/
-│   ├── json-schema/
-│   └── docs/
+│   └── json-schema/
 │
 ├── test/
-│   ├── fixtures/                  # Test data to validate against schemas
-│   └── validation/                # CUE files that validate fixtures
+│   ├── fixtures/                  # Example JSON data
+│   │   └── sample_entity.json
+│   └── validation/                # CUE validation files
+│       ├── error_response.cue
+│       └── progress_notification.cue
 │
 ├── .gitignore
 ├── README.md
+├── avante.md                      # This file
 └── package.json                   # For TypeScript tooling
-
 ```
 
 ## Implementation Steps
@@ -98,274 +102,527 @@ mcp-utils-schema/
 Create `cue.mod/module.cue`:
 
 ```cue
-module: "github.com/your-org/mcp-data-intelligence-schemas"
+module: "github.com/thomasbellio/mcp-utils-schema"
 language: version: "v0.9.0"
 ```
 
+**Critical**: This exact module path will be used by other projects to import your schemas.
+
 ### Step 2: Define Base Types
 
-In `schemas/base/primitives.cue`:
+#### Primitives (`schemas/base/primitives.cue`)
 
 **Requirements:**
-- ISO 8601 timestamp string with validation regex
-- Operation ID format: `op-{uuid}`
-- Progress token format: `pt-{uuid}`
-- UUID validation pattern
 
-**Key Types to Define:**
-- `#Timestamp` - ISO 8601 datetime string
-- `#OperationId` - Unique operation identifier
-- `#ProgressToken` - Progress notification token
-- `#UUID` - Standard UUID format
+1. **Package Declaration**:
+   ```cue
+   package base
+   ```
 
-**CUE Patterns to Use:**
-- String constraints: `string & =~"pattern"`
-- Composition: Define UUID once, compose into IDs
-- Comments: Use `//` for field documentation
+2. **UUID Pattern** (foundation for IDs):
+   ```cue
+   #UUID: string & =~"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+   ```
 
-In `schemas/base/system_types.cue`:
+3. **Timestamp** (ISO 8601 format):
+   ```cue
+   // ISO 8601 datetime string in UTC
+   // Example: "2025-01-15T10:30:00Z"
+   #Timestamp: string & =~"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+   ```
+
+4. **Operation ID**:
+   ```cue
+   // Unique operation identifier
+   // Format: "op-{uuid}"
+   #OperationId: string & =~"^op-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+   ```
+
+5. **Progress Token**:
+   ```cue
+   // Progress notification token
+   // Format: "pt-{uuid}"
+   #ProgressToken: string & =~"^pt-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+   ```
+
+**Validation Rules:**
+- UUIDs must be lowercase hexadecimal
+- Timestamps must be UTC (ending in 'Z')
+- All IDs must follow their specific format patterns
+
+#### System Types (`schemas/base/system_types.cue`)
 
 **Requirements:**
-- SystemType enum: `"postgresql" | "salesforce" | "mongodb" | "filesystem"`
-- VerbosityMode enum: `"coarse" | "normal" | "fine" | "debug"`
-- RelationType enum: `"one-to-one" | "one-to-many" | "many-to-one" | "many-to-many"`
 
-**Remember:** Each package file must start with `package base`
+1. **Package Declaration**:
+   ```cue
+   package base
+   ```
+
+2. **Verbosity Mode** (for progress notifications):
+   ```cue
+   // Verbosity levels for progress notifications
+   #VerbosityMode: "coarse" | "normal" | "fine" | "debug"
+   ```
+
+   - `coarse`: Only major stage changes
+   - `normal`: Stage + percentage updates (default)
+   - `fine`: Detailed metrics + messages
+   - `debug`: Everything including metadata
+
+**Note**: Keep this file focused only on enums. Don't add system-specific types here (like database types) - those belong in domain-specific schemas.
 
 ### Step 3: Define Core System Schemas
 
 #### Error Response Schema (`schemas/core/error_response.cue`)
 
-Reference: `../docs/architecture/error-handling-system.mermaid` and `error-code-taxonomy.mermaid`
+**Reference**: `docs/architecture/error-handling-system.mermaid` and `error-code-taxonomy.mermaid`
 
 **Requirements:**
 
-1. **Error Code Ranges** (from error-code-taxonomy.mermaid):
-   - Connection errors: 1000-1999
-   - Auth errors: 2000-2999
-   - Query errors: 3000-3999
-   - Data errors: 4000-4999
-   - System errors: 5000-5999
-   - Operation errors: 6000-6999
-
-2. **Error Response Structure**:
+1. **Package Declaration**:
    ```cue
-   #ErrorResponse: {
-       code: #ErrorCode
-       message: string & len(message) > 0
-       context?: #ErrorContext
-       suggestion?: string
-       trace?: [...string]
-       timestamp: base.#Timestamp
-   }
+   package core
+   
+   import "github.com/thomasbellio/mcp-utils-schema/base"
    ```
 
-3. **Error Context** (dynamic fields allowed):
+2. **Error Code Taxonomy** (from error-code-taxonomy.mermaid):
    ```cue
+   // Base error code type - all codes must be in 1000-6999 range
+   #ErrorCode: int & >=1000 & <=6999
+   
+   // Connection Errors (1xxx)
+   #ConnectionErrorCode: #ErrorCode & >=1000 & <2000
+   
+   // Authentication Errors (2xxx)
+   #AuthErrorCode: #ErrorCode & >=2000 & <3000
+   
+   // Query Errors (3xxx)
+   #QueryErrorCode: #ErrorCode & >=3000 & <4000
+   
+   // Data Errors (4xxx)
+   #DataErrorCode: #ErrorCode & >=4000 & <5000
+   
+   // System Errors (5xxx)
+   #SystemErrorCode: #ErrorCode & >=5000 & <6000
+   
+   // Operation Errors (6xxx)
+   #OperationErrorCode: #ErrorCode & >=6000 & <7000
+   ```
+
+3. **Error Context** (flexible structure):
+   ```cue
+   // Context information about an error
+   // Allows arbitrary additional fields via "..."
    #ErrorContext: {
-       systemType?: base.#SystemType
+       // Name of the operation that failed
        operation?: string
+       
+       // Stage of operation when error occurred
        stage?: string
+       
+       // Number of retry attempts made
        retriesAttempted?: int & >=0
-       ... // Allow additional fields
+       
+       // Allow additional custom fields
+       ...
    }
    ```
 
-4. **Specific Error Types**:
-   - `#ConnectionError` - Must include systemType in context
-   - `#AuthError` - Must include suggestion field
-   - `#QueryError` - Must include operation in context
+4. **Error Response**:
+   ```cue
+   // Standard error response structure
+   #ErrorResponse: {
+       // Numeric error code from taxonomy
+       code: #ErrorCode
+       
+       // Human-readable error message
+       message: string & len(message) > 0
+       
+       // Optional context about the error
+       context?: #ErrorContext
+       
+       // Suggested action to resolve the error
+       suggestion?: string
+       
+       // Stack trace (if available)
+       trace?: [...string]
+       
+       // When the error occurred
+       timestamp: base.#Timestamp
+       
+       // Validation: if trace provided, must not be empty
+       if trace != _|_ {
+           trace: len(trace) > 0
+       }
+   }
+   ```
+
+5. **Specific Error Types** (with stricter constraints):
+   ```cue
+   // Connection error - requires operation context
+   #ConnectionError: #ErrorResponse & {
+       code: #ConnectionErrorCode
+       context: {
+           operation: string  // Required
+           ...
+       }
+   }
+   
+   // Authentication error - must include suggestion
+   #AuthError: #ErrorResponse & {
+       code: #AuthErrorCode
+       suggestion: string  // Required
+   }
+   
+   // Query error - requires operation context
+   #QueryError: #ErrorResponse & {
+       code: #QueryErrorCode
+       context: {
+           operation: string  // Required
+           ...
+       }
+   }
+   ```
 
 **Validation Rules:**
-- Error codes must be in valid range
-- Messages must be non-empty
-- If trace exists, must have at least one entry
+- Error codes must be within defined ranges
+- Messages must be non-empty strings
+- If trace is provided, it cannot be an empty array
 - retriesAttempted must be non-negative
+- Specific error types enforce additional requirements
 
 #### Progress Metrics Schema (`schemas/core/progress_metrics.cue`)
 
-Reference: `../docs/architecture/progress-notification-system.mermaid`
+**Reference**: `docs/architecture/progress-notification-system.mermaid`
 
 **Requirements:**
 
-1. **Progress Metrics**:
+1. **Package Declaration**:
    ```cue
-   #ProgressMetrics: {
-       current: int & >=0
-       total: int | *null  // Nullable with default null
-       unit: string | *"items"  // Default to "items"
-       percentage: float & >=0 & <=100
-   }
+   package core
+   
+   import "github.com/thomasbellio/mcp-utils-schema/base"
    ```
 
-2. **Percentage Validation**:
-   - If total is provided and > 0, percentage must match `(current/total) * 100`
-   - Allow 0.01 tolerance for floating point
+2. **Progress Metrics**:
+   ```cue
+   // Metrics for tracking operation progress
+   #ProgressMetrics: {
+       // Current progress value (items processed, bytes transferred, etc.)
+       current: int & >=0
+       
+       // Total expected value (null if unknown)
+       total: int | *null
+       
+       // Unit of measurement (default: "items")
+       unit: string | *"items"
+       
+       // Percentage complete (0-100)
+       percentage: float & >=0 & <=100
+       
+       // Validation: if total is known, percentage must be consistent
+       if total != null && total > 0 {
+           // Allow 0.01 tolerance for floating point rounding
+           percentage: >=((current / total * 100) - 0.01) & <=((current / total * 100) + 0.01)
+       }
+   }
+   ```
 
 3. **Progress Notification**:
    ```cue
+   // Progress notification sent during long-running operations
    #ProgressNotification: {
+       // Unique identifier for the operation
        operationId: base.#OperationId
+       
+       // Token for correlating progress notifications
        progressToken: base.#ProgressToken
+       
+       // Current stage of operation (e.g., "connecting", "processing", "finalizing")
        stage: string
+       
+       // Progress metrics
        progress: #ProgressMetrics
+       
+       // Optional human-readable message
        message?: string
-       metadata?: {...}  // Allow arbitrary metadata
+       
+       // Optional arbitrary metadata (useful for debug verbosity)
+       metadata?: {...}
+       
+       // When this progress update occurred
        timestamp: base.#Timestamp
    }
    ```
 
-4. **Verbosity-Specific Fields**:
-   - Coarse: Only stage changes
-   - Normal: Stage + percentage
-   - Fine: Stage + detailed metrics + message
-   - Debug: Everything + metadata
+**Verbosity Implementation Notes:**
+- **Coarse**: Only send notifications when `stage` changes
+- **Normal**: Send when stage changes or percentage increases by 5%+
+- **Fine**: Send when stage changes, include `message` field
+- **Debug**: Send frequently, include `metadata` field
+
+**Validation Rules:**
+- `current` must be non-negative
+- `total` can be null (unknown total) or a positive integer
+- `percentage` must be between 0 and 100
+- If total is known, percentage must mathematically match current/total ratio
 
 #### Cancellation Token Schema (`schemas/core/cancellation_token.cue`)
 
-Reference: `../docs/architecture/cancellation-system.mermaid`
+**Reference**: `docs/architecture/cancellation-system.mermaid`
 
 **Requirements:**
 
-1. **Cancellation Token**:
+1. **Package Declaration**:
    ```cue
+   package core
+   
+   import "github.com/thomasbellio/mcp-utils-schema/base"
+   ```
+
+2. **Cancellation Reasons** (enum):
+   ```cue
+   // Reasons for operation cancellation
+   #CancellationReason: "user_requested" | "timeout" | "resource_limit" | "error_threshold"
+   ```
+
+   - `user_requested`: User explicitly cancelled
+   - `timeout`: Operation exceeded time limit
+   - `resource_limit`: System resource exhausted
+   - `error_threshold`: Too many errors occurred
+
+3. **Cancellation Source** (enum):
+   ```cue
+   // Who initiated the cancellation
+   #CancellationSource: "client" | "server"
+   ```
+
+4. **Cancellation Token**:
+   ```cue
+   // Token for cooperative cancellation of operations
    #CancellationToken: {
+       // Whether cancellation has been requested
        isCancellationRequested: bool
-       reason?: string
-       source?: "client" | "server"
+       
+       // Why the cancellation was requested
+       reason?: #CancellationReason
+       
+       // Who initiated the cancellation
+       source?: #CancellationSource
+       
+       // When cancellation was requested
        timestamp?: base.#Timestamp
+       
+       // Validation: if cancellation requested, must provide reason and source
+       if isCancellationRequested == true {
+           reason: #CancellationReason
+           source: #CancellationSource
+           timestamp: base.#Timestamp
+       }
    }
    ```
 
-2. **Validation**:
-   - If `isCancellationRequested` is true, `reason` and `source` must be provided
-   - timestamp should be set when cancellation is requested
+**Validation Rules:**
+- If `isCancellationRequested` is true, `reason`, `source`, and `timestamp` are required
+- If `isCancellationRequested` is false, optional fields may be omitted
 
-3. **Cancellation Reasons** (enum):
-   - `"user_requested"` - User explicitly cancelled
-   - `"timeout"` - Operation exceeded time limit
-   - `"resource_limit"` - System resource exhausted
-   - `"error_threshold"` - Too many errors occurred
+**Usage Notes:**
+- Services should check `isCancellationRequested` at safe checkpoints
+- When true, complete current atomic operation then stop gracefully
+- Save partial results before returning with cancellation status
 
 #### Operation State Schema (`schemas/core/operation_state.cue`)
 
-Reference: `../docs/architecture/operation-state-management.mermaid`
+**Reference**: `docs/architecture/operation-state-management.mermaid`
 
 **Requirements:**
 
-1. **Lifecycle Status** (enum):
-   - `"created"`, `"running"`, `"paused"`, `"completed"`, `"failed"`, `"cancelled"`
-
-2. **Operation State**:
+1. **Package Declaration**:
    ```cue
+   package core
+   
+   import "github.com/thomasbellio/mcp-utils-schema/base"
+   ```
+
+2. **Lifecycle Status** (enum):
+   ```cue
+   // Operation lifecycle states
+   #LifecycleStatus: "created" | "running" | "paused" | "completed" | "failed" | "cancelled"
+   ```
+
+   State transitions:
+   - `created` → `running`
+   - `running` → `paused` | `completed` | `failed` | `cancelled`
+   - `paused` → `running`
+
+3. **Operation State**:
+   ```cue
+   // State of a long-running operation
    #OperationState: {
+       // Unique identifier for this operation
        operationId: base.#OperationId
+       
+       // Name of the tool/function being executed
        toolName: string
+       
+       // Current lifecycle status
        status: #LifecycleStatus
+       
+       // When operation started
        startTime: base.#Timestamp
+       
+       // When operation ended (if completed, failed, or cancelled)
        endTime?: base.#Timestamp
+       
+       // Current progress
        progress: #ProgressMetrics
+       
+       // Final result (if completed successfully)
        result?: {...}
+       
+       // Error information (if failed)
        error?: #ErrorResponse
+       
+       // Partial results (if cancelled or failed mid-operation)
        partialResults?: {...}
+       
+       // Validation: terminal states must have endTime
+       if status == "completed" || status == "failed" || status == "cancelled" {
+           endTime: base.#Timestamp
+       }
+       
+       // Validation: failed status must have error
+       if status == "failed" {
+           error: #ErrorResponse
+       }
+       
+       // Validation: cancelled status should have partial results
+       if status == "cancelled" {
+           partialResults: {...}
+       }
    }
    ```
 
-3. **State Transition Validation**:
-   - If status is `"completed"` or `"failed"`, `endTime` must be provided
-   - If status is `"failed"`, `error` must be provided
-   - If status is `"cancelled"`, `partialResults` should be provided
-
-4. **Resume Capability**:
+4. **Checkpoint** (for resume capability):
    ```cue
-   #ResumeCapability: {
-       checkpoint: #Checkpoint
-       resumableOperations: [...string]
-   }
-   
+   // Checkpoint for resuming an operation
    #Checkpoint: {
+       // Serialized state data
        data: {...}
+       
+       // When checkpoint was created
        timestamp: base.#Timestamp
+       
+       // Stage/step identifier
        stage: string
    }
    ```
 
-### Step 4: Define Data Model Schemas
+5. **Resume Capability**:
+   ```cue
+   // Information needed to resume an operation
+   #ResumeCapability: {
+       // Most recent checkpoint
+       checkpoint: #Checkpoint
+       
+       // List of operations that support resumption
+       resumableOperations: [...string]
+   }
+   ```
 
-#### Entity Schema (`schemas/data/entity.cue`)
+**Validation Rules:**
+- Terminal states (`completed`, `failed`, `cancelled`) must have `endTime`
+- `failed` status must include `error` field
+- `cancelled` status should include `partialResults`
+- `startTime` must always be present
+- Progress must be valid according to `#ProgressMetrics` rules
 
-Reference: `../docs/architecture/data-system-adapter-pattern.mermaid`
+### Step 4: Define MCP Notification Types
+
+#### Notifications Schema (`schemas/mcp/notifications.cue`)
 
 **Requirements:**
 
-1. **Entity Definition**:
+1. **Package Declaration**:
    ```cue
-   #Entity: {
-       name: string & len(name) > 0
-       fields: [...#Field] & len(fields) > 0
-       primaryKey: [...#Field]
-       indexes: [...#Index]
+   package mcp
+   
+   import (
+       "github.com/thomasbellio/mcp-utils-schema/base"
+       "github.com/thomasbellio/mcp-utils-schema/core"
+   )
+   ```
+
+2. **Base MCP Notification**:
+   ```cue
+   // Base structure for MCP protocol notifications
+   #Notification: {
+       // JSON-RPC method name
+       method: string & =~"^notifications/"
+       
+       // Notification parameters
+       params?: {...}
    }
    ```
 
-2. **Field Definition**:
+3. **Progress Notification** (MCP-specific wrapper):
    ```cue
-   #Field: {
-       name: string & len(name) > 0
-       type: #DataType
-       nullable: bool | *false
-       constraints: [...#Constraint]
+   // MCP progress notification
+   #ProgressNotification: #Notification & {
+       method: "notifications/progress"
+       params: core.#ProgressNotification
    }
    ```
 
-3. **Data Types** (enum):
-   - Primitives: `"string"`, `"integer"`, `"float"`, `"boolean"`, `"date"`, `"timestamp"`
-   - Complex: `"json"`, `"array"`, `"binary"`
-
-4. **Constraints**:
+4. **Cancelled Notification**:
    ```cue
-   #Constraint: {
-       type: "unique" | "foreign_key" | "check" | "default"
-       definition: string
+   // Notification that an operation was cancelled
+   #CancelledNotification: #Notification & {
+       method: "notifications/cancelled"
+       params: {
+           // ID of the request that was cancelled
+           requestId?: string
+           
+           // Reason for cancellation
+           reason?: string
+           
+           // Additional metadata
+           _meta?: {...}
+       }
    }
    ```
 
-#### Relationship Schema (`schemas/data/relationship.cue`)
-
-Reference: `../docs/architecture/data-system-adapter-pattern.mermaid`
-
-**Requirements:**
-
-1. **Relationship**:
+5. **Message Notification** (for logging):
    ```cue
-   #Relationship: {
-       sourceEntity: string
-       targetEntity: string
-       sourceField: string
-       targetField: string
-       relationshipType: base.#RelationType
-       confidence: float & >=0 & <=1
+   // Log message from server to client
+   #MessageNotification: #Notification & {
+       method: "notifications/message"
+       params: {
+           // Severity level
+           level: "debug" | "info" | "warning" | "error"
+           
+           // Logger name
+           logger?: string
+           
+           // Message data (string or structured)
+           data: string | {...}
+           
+           // Additional metadata
+           _meta?: {...}
+       }
    }
    ```
 
-2. **Relationship Graph**:
-   ```cue
-   #RelationshipGraph: {
-       relationships: [...#Relationship]
-       systemType: base.#SystemType
-   }
-   ```
+**Validation Rules:**
+- Method must start with `"notifications/"`
+- Params structure must match method-specific requirements
+- All notifications may include optional `_meta` field
 
-3. **Validation**:
-   - Source and target entities must be non-empty
-   - Confidence must be between 0 and 1
-   - For explicit foreign keys, confidence should be 1.0
-
-### Step 7: Create Generation Scripts
+### Step 5: Create Generation Scripts
 
 #### Main Generation Script (`scripts/generate.sh`)
-
-**Requirements:**
 
 ```bash
 #!/bin/bash
@@ -379,7 +636,6 @@ echo "🔨 Generating types from CUE schemas..."
 # Create output directories
 mkdir -p generated/typescript/types
 mkdir -p generated/json-schema
-mkdir -p generated/docs
 
 # Generate TypeScript types
 echo "📘 Generating TypeScript types..."
@@ -396,64 +652,67 @@ echo "✅ Validating schemas..."
 echo "✨ Generation complete!"
 ```
 
-#### TypeScript Generation (`scripts/generate_typescript.sh`)
+Make executable: `chmod +x scripts/generate.sh`
 
-**Requirements:**
+#### TypeScript Generation (`scripts/generate_typescript.sh`)
 
 ```bash
 #!/bin/bash
 set -e
 
-# Generate TypeScript types from CUE schemas
-# Note: CUE doesn't have direct TS export, so we export JSON Schema
-# and use json-schema-to-typescript
+echo "Generating TypeScript types from CUE schemas..."
 
-# Export JSON Schema first
+# Export JSON Schema first (CUE doesn't directly export TS)
+cue export ./schemas/base/... --out openapi > /tmp/base-schemas.json
 cue export ./schemas/core/... --out openapi > /tmp/core-schemas.json
-cue export ./schemas/data/... --out openapi > /tmp/data-schemas.json
-cue export ./schemas/adapters/... --out openapi > /tmp/adapter-schemas.json
 cue export ./schemas/mcp/... --out openapi > /tmp/mcp-schemas.json
 
+# Ensure output directory exists
+mkdir -p generated/typescript/types
+
 # Convert JSON Schema to TypeScript
-# (Requires: npm install -g json-schema-to-typescript)
+# Requires: npm install (see package.json)
+npx json-schema-to-typescript /tmp/base-schemas.json > generated/typescript/types/base.ts
 npx json-schema-to-typescript /tmp/core-schemas.json > generated/typescript/types/core.ts
-npx json-schema-to-typescript /tmp/data-schemas.json > generated/typescript/types/data.ts
-npx json-schema-to-typescript /tmp/adapter-schemas.json > generated/typescript/types/adapters.ts
 npx json-schema-to-typescript /tmp/mcp-schemas.json > generated/typescript/types/mcp.ts
 
-echo "TypeScript types generated in generated/typescript/types/"
+echo "✅ TypeScript types generated in generated/typescript/types/"
 ```
+
+Make executable: `chmod +x scripts/generate_typescript.sh`
 
 #### JSON Schema Generation (`scripts/generate_json_schema.sh`)
 
-**Requirements:**
-
 ```bash
 #!/bin/bash
 set -e
 
-# Export each schema package to JSON Schema format
+echo "Generating JSON Schemas from CUE..."
+
+# Ensure output directory exists
+mkdir -p generated/json-schema
+
+# Export each core schema individually
+echo "Exporting core schemas..."
 cue export ./schemas/core/error_response.cue --out openapi > generated/json-schema/error-response.json
 cue export ./schemas/core/progress_metrics.cue --out openapi > generated/json-schema/progress-metrics.json
 cue export ./schemas/core/cancellation_token.cue --out openapi > generated/json-schema/cancellation-token.json
 cue export ./schemas/core/operation_state.cue --out openapi > generated/json-schema/operation-state.json
 
-cue export ./schemas/data/entity.cue --out openapi > generated/json-schema/entity.json
-cue export ./schemas/data/relationship.cue --out openapi > generated/json-schema/relationship.json
-cue export ./schemas/data/aggregate.cue --out openapi > generated/json-schema/aggregate.json
-cue export ./schemas/data/seed_template.cue --out openapi > generated/json-schema/seed-template.json
+# Export base schemas
+echo "Exporting base schemas..."
+cue export ./schemas/base/primitives.cue --out openapi > generated/json-schema/primitives.json
 
-cue export ./schemas/adapters/postgresql.cue --out openapi > generated/json-schema/postgresql-adapter.json
-cue export ./schemas/adapters/salesforce.cue --out openapi > generated/json-schema/salesforce-adapter.json
+# Export MCP schemas
+echo "Exporting MCP schemas..."
+cue export ./schemas/mcp/notifications.cue --out openapi > generated/json-schema/mcp-notifications.json
 
-cue export ./schemas/mcp/tools.cue --out openapi > generated/json-schema/mcp-tools.json
-
-echo "JSON Schemas generated in generated/json-schema/"
+echo "✅ JSON Schemas generated in generated/json-schema/"
 ```
 
-#### Validation Script (`scripts/validate.sh`)
+Make executable: `chmod +x scripts/generate_json_schema.sh`
 
-**Requirements:**
+#### Validation Script (`scripts/validate.sh`)
 
 ```bash
 #!/bin/bash
@@ -462,7 +721,9 @@ set -e
 echo "Validating CUE schemas..."
 
 # Validate schema syntax
-cue vet ./schemas/...
+cue vet ./schemas/base/...
+cue vet ./schemas/core/...
+cue vet ./schemas/mcp/...
 
 # Validate test fixtures against schemas
 if [ -d "test/validation" ]; then
@@ -473,9 +734,9 @@ fi
 echo "✅ All schemas valid!"
 ```
 
-#### Clean Script (`scripts/clean.sh`)
+Make executable: `chmod +x scripts/validate.sh`
 
-**Requirements:**
+#### Clean Script (`scripts/clean.sh`)
 
 ```bash
 #!/bin/bash
@@ -485,69 +746,183 @@ rm -rf generated/
 echo "Clean complete!"
 ```
 
-### Step 8: Create Test Fixtures
+Make executable: `chmod +x scripts/clean.sh`
 
-In `test/fixtures/`, create sample data that validates against your schemas:
+### Step 6: Create Test Fixtures
 
-**Example: User Aggregate Fixture**
+#### Error Response Validation (`test/validation/error_response.cue`)
 
 ```cue
-// test/validation/user_aggregate.cue
 package validation
 
-import "data"
+import "github.com/thomasbellio/mcp-utils-schema/core"
 
-// This fixture must conform to AggregateDefinition schema
-userAggregate: data.#AggregateDefinition & {
-    name: "User"
-    description: "User aggregate with profile and contact information"
-    entities: [
-        {
-            systemType: "postgresql"
-            entityName: "users"
-            fields: ["id", "username", "email", "created_at"]
-        },
-        {
-            systemType: "postgresql"
-            entityName: "user_profiles"
-            fields: ["user_id", "first_name", "last_name", "bio"]
-        },
-        {
-            systemType: "postgresql"
-            entityName: "addresses"
-            fields: ["id", "user_id", "street", "city", "country"]
-        }
-    ]
-    dependencies: []
+// Example valid error response
+validError: core.#ErrorResponse & {
+    code: 1001
+    message: "Connection timeout"
+    context: {
+        operation: "connect"
+        stage: "initial"
+        retriesAttempted: 3
+    }
+    suggestion: "Check network connectivity and firewall rules"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+
+// Example connection error with required fields
+validConnectionError: core.#ConnectionError & {
+    code: 1002
+    message: "Connection refused"
+    context: {
+        operation: "database_connect"
+        stage: "tcp_connect"
+    }
+    timestamp: "2025-01-15T10:30:00Z"
 }
 ```
 
-Run: `cue vet test/validation/user_aggregate.cue` to validate.
+#### Progress Notification Validation (`test/validation/progress_notification.cue`)
 
-### Step 9: Documentation
+```cue
+package validation
+
+import "github.com/thomasbellio/mcp-utils-schema/core"
+
+// Example progress notification
+validProgress: core.#ProgressNotification & {
+    operationId: "op-550e8400-e29b-41d4-a716-446655440000"
+    progressToken: "pt-550e8400-e29b-41d4-a716-446655440001"
+    stage: "processing"
+    progress: {
+        current: 42
+        total: 100
+        unit: "records"
+        percentage: 42.0
+    }
+    message: "Processing records"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+
+// Example with unknown total
+validProgressUnknownTotal: core.#ProgressNotification & {
+    operationId: "op-550e8400-e29b-41d4-a716-446655440002"
+    progressToken: "pt-550e8400-e29b-41d4-a716-446655440003"
+    stage: "downloading"
+    progress: {
+        current: 1024
+        total: null
+        unit: "bytes"
+        percentage: 0
+    }
+    timestamp: "2025-01-15T10:30:00Z"
+}
+```
+
+#### Sample Entity Fixture (`test/fixtures/sample_entity.json`)
+
+```json
+{
+  "operationId": "op-550e8400-e29b-41d4-a716-446655440000",
+  "toolName": "discover_schema",
+  "status": "running",
+  "startTime": "2025-01-15T10:30:00Z",
+  "progress": {
+    "current": 15,
+    "total": 127,
+    "unit": "tables",
+    "percentage": 11.81
+  }
+}
+```
+
+### Step 7: Create Package Configuration
+
+#### Package.json
+
+```json
+{
+  "name": "mcp-utils-schema",
+  "version": "1.0.0",
+  "description": "Reusable CUE schemas for MCP server utilities",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thomasbellio/mcp-utils-schema.git"
+  },
+  "scripts": {
+    "generate": "./scripts/generate.sh",
+    "validate": "./scripts/validate.sh",
+    "clean": "./scripts/clean.sh"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^14.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "schema",
+    "cue",
+    "typescript"
+  ],
+  "author": "Thomas Bellio",
+  "license": "MIT"
+}
+```
+
+### Step 8: Documentation
 
 Create `README.md`:
 
-**Requirements:**
-
-1. Overview of the schema module
-2. How to install CUE
-3. How to run generation scripts
-4. How to validate schemas
-5. How to add new schemas
-6. Schema reference documentation
-
-**Example Structure:**
-
 ```markdown
-# MCP Data Intelligence - Schema Definitions
+# MCP Utils Schema
 
-This module contains all type definitions for the MCP Data Intelligence system using CUE.
+Reusable CUE schemas for Model Context Protocol (MCP) server utilities.
 
-## Prerequisites
+**Repository**: https://github.com/thomasbellio/mcp-utils-schema
+
+## Overview
+
+This module provides standardized, type-safe schemas for cross-cutting concerns in MCP servers:
+
+- ✅ **Error Handling** - Structured error responses with taxonomy (1xxx-6xxx)
+- ✅ **Progress Tracking** - Progress notifications with metrics
+- ✅ **Cancellation** - Cooperative cancellation tokens
+- ✅ **Operation State** - Lifecycle management for long-running operations
+- ✅ **MCP Notifications** - Standard MCP protocol notifications
+
+## Installation
+
+### Prerequisites
 
 - CUE v0.9.0 or later: https://cuelang.org/docs/install/
 - Node.js (for TypeScript generation)
+
+### Using in Your Project
+
+```bash
+# Add as a CUE dependency
+cue get github.com/thomasbellio/mcp-utils-schema@v1.0.0
+```
+
+Then import in your schemas:
+
+```cue
+import (
+    "github.com/thomasbellio/mcp-utils-schema/base"
+    "github.com/thomasbellio/mcp-utils-schema/core"
+)
+
+#MyTool: {
+    input: {
+        verbose: base.#VerbosityMode
+        cancellationToken: core.#CancellationToken
+    }
+    output: {
+        result: {...}
+        error?: core.#ErrorResponse
+    }
+}
+```
 
 ## Quick Start
 
@@ -555,7 +930,7 @@ This module contains all type definitions for the MCP Data Intelligence system u
 # Validate all schemas
 ./scripts/validate.sh
 
-# Generate types
+# Generate TypeScript types and JSON Schemas
 ./scripts/generate.sh
 
 # Clean generated files
@@ -564,30 +939,82 @@ This module contains all type definitions for the MCP Data Intelligence system u
 
 ## Schema Organization
 
-- `schemas/base/` - Base types used across all schemas
-- `schemas/core/` - Core system schemas (errors, progress, cancellation)
-- `schemas/data/` - Data model schemas (entities, relationships, aggregates)
-- `schemas/adapters/` - Adapter configuration schemas
-- `schemas/mcp/` - MCP tool interface schemas
+### Base (`schemas/base/`)
 
-## Adding New Schemas
+Foundational types used across all schemas:
 
-1. Create `.cue` file in appropriate directory
-2. Define schema with `#TypeName` convention
-3. Add package declaration: `package category`
-4. Import dependencies: `import "base"`
-5. Run `./scripts/validate.sh` to check syntax
-6. Run `./scripts/generate.sh` to generate types
+- `primitives.cue` - UUID, Timestamp, OperationId, ProgressToken
+- `system_types.cue` - VerbosityMode enum
+
+### Core (`schemas/core/`)
+
+Core utility schemas:
+
+- `error_response.cue` - Error handling (ErrorResponse, error codes)
+- `progress_metrics.cue` - Progress tracking (ProgressMetrics, ProgressNotification)
+- `cancellation_token.cue` - Cancellation (CancellationToken, reasons)
+- `operation_state.cue` - Operation lifecycle (OperationState, resume capability)
+
+### MCP (`schemas/mcp/`)
+
+MCP protocol-specific schemas:
+
+- `notifications.cue` - Standard MCP notifications
+
+## Error Code Taxonomy
+
+Errors follow a structured taxonomy:
+
+- **1000-1999**: Connection errors
+- **2000-2999**: Authentication errors
+- **3000-3999**: Query errors
+- **4000-4999**: Data errors
+- **5000-5999**: System errors
+- **6000-6999**: Operation errors
+
+See `docs/architecture/error-code-taxonomy.mermaid` for details.
 
 ## Generated Outputs
 
+Running `./scripts/generate.sh` produces:
+
 - `generated/typescript/types/` - TypeScript type definitions
 - `generated/json-schema/` - JSON Schema files
-- `generated/docs/` - Auto-generated documentation
+
+These can be imported by TypeScript/JavaScript projects that consume MCP servers.
 
 ## Examples
 
-See `test/fixtures/` for example data that validates against schemas.
+See `test/validation/` for example usage of all schemas.
+
+## Architecture
+
+See `docs/architecture/` for detailed architecture diagrams:
+
+- Error handling system
+- Progress notification system
+- Cancellation system
+- Operation state management
+
+## Versioning
+
+This project follows semantic versioning:
+
+- **v1.0.x** - Patch: Bug fixes, documentation
+- **v1.x.0** - Minor: New features, backward-compatible
+- **vx.0.0** - Major: Breaking changes
+
+## Contributing
+
+Contributions welcome! These are foundational schemas, so changes should be:
+
+1. Backward-compatible when possible
+2. Well-documented with examples
+3. Validated with test fixtures
+
+## License
+
+MIT License - see LICENSE file
 ```
 
 ## Important Guidelines
@@ -595,97 +1022,104 @@ See `test/fixtures/` for example data that validates against schemas.
 ### CUE Best Practices
 
 1. **Use Definitions (`#TypeName`)**:
-   - Always use `#` prefix for reusable types: `#ErrorResponse`, not `ErrorResponse`
-   - Definitions can be composed and constrained
+   ```cue
+   #ErrorResponse: {...}  // ✅ Correct
+   ErrorResponse: {...}   // ❌ Wrong
+   ```
 
 2. **Package Declarations**:
-   - Every `.cue` file must start with `package name`
-   - Files in same directory should use same package name
+   ```cue
+   package base  // Must be first line
+   
+   import "github.com/thomasbellio/mcp-utils-schema/core"
+   ```
 
 3. **Import Paths**:
-   - Import other packages: `import "base"`, `import "core"`
-   - Reference imported types: `base.#Timestamp`
+   ```cue
+   // Absolute imports (for other projects using your schemas)
+   import "github.com/thomasbellio/mcp-utils-schema/base"
+   
+   // Reference
+   timestamp: base.#Timestamp
+   ```
 
 4. **Constraints**:
-   - Use `&` for AND: `int & >0 & <100`
-   - Use `|` for OR: `string | int`
-   - Use `*` for defaults: `bool | *false`
+   ```cue
+   code: int & >=1000 & <=6999  // AND constraints
+   total: int | *null            // OR with default
+   ```
 
-5. **Validation**:
-   - Add validation logic directly in schema
-   - Use conditional constraints: `if field != _|_ { ... }`
-
-6. **Documentation**:
-   - Add comments above fields: `// Description`
-   - Use block comments for complex explanations
+5. **Conditional Validation**:
+   ```cue
+   if status == "failed" {
+       error: #ErrorResponse  // Required when failed
+   }
+   ```
 
 ### Code Organization
 
-1. **One schema concept per file**:
-   - `error_response.cue` - Error types only
-   - `progress_metrics.cue` - Progress types only
+1. **One concept per file**: Don't mix error types with progress types
+2. **Minimal base types**: Only truly shared primitives in `base/`
+3. **Clear package boundaries**: `base` → `core` → `mcp` (no circular deps)
 
-2. **Shared types in base//**:
-   - If type is used in 3+ places, move to `base/`
+### Stability Considerations
 
-3. **Package coherence**:
-   - Related types in same package
-   - Example: `error_response.cue` and `error_codes.cue` both in `core/`
+As a utility library, your schemas should be:
 
-### Validation Strategy
-
-1. **Schema validation**:
-   - Run `cue vet` on every change
-   - No schema should fail validation
-
-2. **Fixture validation**:
-   - Create test fixtures that use your schemas
-   - Validate fixtures with `cue vet`
-
-3. **Cross-reference**:
-   - Ensure generated JSON Schema matches CUE intent
-   - Validate that TypeScript types are correct
+1. **Stable** - Changes should be rare and well-considered
+2. **Backward-compatible** - Don't break existing consumers
+3. **Well-tested** - Comprehensive test fixtures
+4. **Well-documented** - Clear comments and examples
 
 ## Success Criteria
 
 Your implementation is complete when:
 
-1. ✅ All schemas defined in CUE
-2. ✅ All scripts executable and working
+1. ✅ All required schemas implemented (`base/`, `core/`, `mcp/`)
+2. ✅ All scripts executable and working (`chmod +x scripts/*.sh`)
 3. ✅ `./scripts/validate.sh` passes with no errors
 4. ✅ `./scripts/generate.sh` produces valid TypeScript and JSON Schema
-5. ✅ Test fixtures validate against schemas
-6. ✅ README.md is comprehensive
-7. ✅ All error codes (1xxx-6xxx) are properly constrained
-8. ✅ All architecture diagram requirements are reflected in schemas
+5. ✅ Test fixtures in `test/validation/` validate successfully
+6. ✅ README.md is comprehensive with usage examples
+7. ✅ Error codes (1xxx-6xxx) properly constrained and documented
+8. ✅ All architecture diagram requirements reflected in schemas
+9. ✅ Package.json configured with correct repository URL
+10. ✅ Module path in `cue.mod/module.cue` matches GitHub URL
 
 ## Common Pitfalls to Avoid
 
-1. ❌ Don't use lowercase for definitions - use `#TypeName`, not `typeName`
-2. ❌ Don't forget package declarations
-3. ❌ Don't create circular imports
-4. ❌ Don't make scripts non-executable (`chmod +x scripts/*.sh`)
-5. ❌ Don't forget to validate percentage calculations in ProgressMetrics
-6. ❌ Don't allow self-loops in DAG edges
-7. ❌ Don't forget PascalCase validation for aggregate names
+1. ❌ Using lowercase for definitions: `#ErrorResponse` not `errorResponse`
+2. ❌ Forgetting package declarations at top of files
+3. ❌ Creating circular imports between packages
+4. ❌ Hardcoding values that should be in base types
+5. ❌ Not validating percentage calculations in ProgressMetrics
+6. ❌ Forgetting to make scripts executable
+7. ❌ Using wrong module path (must match GitHub URL exactly)
+8. ❌ Not enforcing required fields in conditional validation
 
-## Questions to Ask Before Starting
+## Questions to Consider
 
-Before you begin implementation, consider:
+Before you start:
 
-1. Should I add additional validation constraints based on architecture diagrams?
-2. Are there edge cases in the diagrams that need schema constraints?
-3. Should any types have more restrictive defaults?
-4. Are package boundaries logical and maintainable?
+1. Are all error code ranges properly constrained?
+2. Does percentage validation handle floating point precision?
+3. Are conditional requirements (like "if failed, error required") enforced?
+4. Do imports use the correct absolute path?
+5. Are all enums exhaustive for their use cases?
 
 ## Reference Architecture
 
-Always refer back to `../docs/architecture/*.mermaid` files when:
-- Defining field names
+Always refer to `docs/architecture/*.mermaid` when:
+- Defining field names and types
 - Setting validation rules
-- Understanding type relationships
+- Understanding relationships between types
 - Determining required vs optional fields
 
-Good luck! This is the foundation of the entire system - precision and correctness are critical.
-```
+These diagrams are your specification - implement exactly what they describe.
+
+## Final Note
+
+This is a **foundational utility module**. Other projects will depend on it. Precision, correctness, and stability are critical. Take your time to get it right - rushing will cause problems for all downstream consumers.
+
+Good luck! 🚀
 

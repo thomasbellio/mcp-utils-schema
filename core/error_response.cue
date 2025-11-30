@@ -1,6 +1,6 @@
 package core
 
-import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/base"
 
 // #ErrorCode represents error codes in specific ranges
 // 1000-1999: Connection errors
@@ -31,7 +31,6 @@ import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
 
 // #ErrorContext provides dynamic context information for errors
 #ErrorContext: {
-	systemType?:       base.#SystemType
 	operation?:        string
 	stage?:            string
 	retriesAttempted?: int & >=0
@@ -49,11 +48,11 @@ import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
 }
 
 // #ConnectionError represents a connection error
-// Must include systemType in context
+// Must include operation in context
 #ConnectionError: #ErrorResponse & {
 	code: #ConnectionErrorCode
 	context: {
-		systemType: base.#SystemType
+		operation: string
 		...
 	}
 }

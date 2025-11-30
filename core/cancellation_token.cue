@@ -1,6 +1,6 @@
 package core
 
-import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/base"
 
 // #CancellationReason defines why an operation was cancelled
 #CancellationReason: "user_requested" | "timeout" | "resource_limit" | "error_threshold"

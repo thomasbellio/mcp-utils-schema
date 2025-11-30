@@ -1,8 +1,8 @@
 package mcp
 
 import (
-	"github.com/thomasbellio/mcp-utils-schema/schemas/base"
-	"github.com/thomasbellio/mcp-utils-schema/schemas/core"
+	"github.com/thomasbellio/mcp-utils-schema/base"
+	"github.com/thomasbellio/mcp-utils-schema/core"
 )
 
 // #ProgressNotification represents MCP progress notifications

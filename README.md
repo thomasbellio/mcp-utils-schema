@@ -1,157 +1,95 @@
-# MCP Data Intelligence - CUE Schema Module
+# MCP Utils Schema
 
-This module contains all type definitions for the MCP Data Intelligence system using CUE.
+Reusable CUE schemas for Model Context Protocol (MCP) server utilities.
+
+**Repository**: https://github.com/thomasbellio/mcp-utils-schema
+
+## Overview
+
+This module provides standardized, type-safe schemas for cross-cutting concerns in MCP servers:
+
+- **Error Handling** - Structured error responses with taxonomy (1xxx-6xxx)
+- **Progress Tracking** - Progress notifications with metrics
+- **Cancellation** - Cooperative cancellation tokens
+- **Operation State** - Lifecycle management for long-running operations
+- **MCP Notifications** - Standard MCP protocol notifications
+
+These schemas are designed to be imported by any MCP server implementation, providing a consistent foundation for common operational patterns.
 
 ## Prerequisites
 
 - CUE v0.9.0 or later: https://cuelang.org/docs/install/
 - Node.js (for TypeScript generation)
 
+## Installation
+
+Install Node.js dependencies:
+
+```bash
+npm install
+```
+
 ## Quick Start
 
 ```bash
-cd cue-modules
-
 # Validate all schemas
-./scripts/validate.sh
+npm run validate
 
-# Generate types (TypeScript and JSON Schema)
-./scripts/generate.sh
+# Generate TypeScript types and JSON Schemas
+npm run generate
 
 # Clean generated files
-./scripts/clean.sh
+npm run clean
+```
+
+## Using in Your Project
+
+Import these schemas in your CUE files:
+
+```cue
+import (
+    "github.com/thomasbellio/mcp-utils-schema/base"
+    "github.com/thomasbellio/mcp-utils-schema/core"
+)
+
+#MyTool: {
+    input: {
+        cancellationToken: core.#CancellationToken
+    }
+    output: {
+        result: {...}
+        error?: core.#ErrorResponse
+    }
+}
 ```
 
 ## Schema Organization
 
-- `schemas/base/` - Base types used across all schemas (primitives, system types)
-- `schemas/core/` - Core system schemas (errors, progress, cancellation, operation state)
-- `schemas/mcp/` - MCP tool interface schemas
+### Base (`base/`)
 
-## Architecture Documentation
+Foundational types used across all schemas:
 
-Architecture diagrams and documentation are located in the parent `docs/architecture/` directory:
+- **primitives.cue** - UUID, Timestamp, OperationId, ProgressToken
+- **system_types.cue** - VerbosityMode enum
 
-**Core Systems:**
-- `high-level-architecture.mermaid` - Overall system structure
-- `progress-notification-system.mermaid` - Progress tracking schemas
-- `cancellation-system.mermaid` - Cancellation token schemas
-- `error-handling-system.mermaid` - Error response schemas
-- `operation-state-management.mermaid` - Operation state schemas
+### Core (`core/`)
 
-**Data Models:**
-- `aggregate-definitions.mermaid` - Aggregate definition schemas
-- `data-system-adapter-pattern.mermaid` - Adapter configuration schemas
-- `seed-execution-flow.mermaid` - Seed template schemas
+Core utility schemas for common MCP server patterns:
 
-**Reference:**
-- `error-code-taxonomy.mermaid` - Error code ranges and structure
-- `mcp-tool-interface.mermaid` - MCP tool schemas
+- **error_response.cue** - Error handling with structured error codes (1xxx-6xxx taxonomy)
+- **progress_metrics.cue** - Progress tracking with metrics and notifications
+- **cancellation_token.cue** - Cooperative cancellation patterns
+- **operation_state.cue** - Operation lifecycle management
 
-## Adding New Schemas
+### MCP (`mcp/`)
 
-1. Create `.cue` file in appropriate directory
-2. Define schema with `#TypeName` convention
-3. Add package declaration: `package category`
-4. Import dependencies: `import "github.com/thomasbellio/data-systems-mcp/schemas/base"`
-5. Run `./scripts/validate.sh` to check syntax
-6. Run `./scripts/generate.sh` to generate types
+MCP protocol-specific notification schemas:
 
-## Generated Outputs
+- **notifications.cue** - Standard MCP notifications (progress, cancellation, errors, state changes)
 
-- `generated/typescript/types/` - TypeScript type definitions
-- `generated/json-schema/` - JSON Schema files
-- `generated/docs/` - Auto-generated documentation
+## Error Code Taxonomy
 
-## Examples
-
-See `test/fixtures/` for example data that validates against schemas.
-
-## Script Reference
-
-### `./scripts/validate.sh`
-Validates all CUE schemas for syntax errors and runs validation tests against fixtures.
-
-### `./scripts/generate.sh`
-Main generation script that:
-1. Cleans previous generated files
-2. Validates schemas
-3. Generates JSON Schemas
-4. Generates TypeScript types
-
-### `./scripts/generate_json_schema.sh`
-Exports CUE schemas to JSON Schema format.
-
-### `./scripts/generate_typescript.sh`
-Converts JSON Schemas to TypeScript type definitions using `json-schema-to-typescript`.
-
-### `./scripts/clean.sh`
-Removes all generated files from the `generated/` directory.
-
-## CUE Best Practices
-
-1. **Use Definitions (`#TypeName`)**:
-   - Always use `#` prefix for reusable types: `#ErrorResponse`, not `ErrorResponse`
-   - Definitions can be composed and constrained
-
-2. **Package Declarations**:
-   - Every `.cue` file must start with `package name`
-   - Files in same directory should use same package name
-
-3. **Import Paths**:
-   - Import other packages: `import "github.com/thomasbellio/data-systems-mcp/schemas/base"`
-   - Reference imported types: `base.#Timestamp`
-
-4. **Constraints**:
-   - Use `&` for AND: `int & >0 & <100`
-   - Use `|` for OR: `string | int`
-   - Use `*` for defaults: `bool | *false`
-
-5. **Validation**:
-   - Add validation logic directly in schema
-   - Use conditional constraints where needed
-
-## NPM Scripts
-
-You can also use npm scripts for convenience:
-
-```bash
-npm run validate      # Validate schemas
-npm run generate      # Generate all types
-npm run generate:ts   # Generate TypeScript only
-npm run generate:json # Generate JSON Schema only
-npm run clean         # Clean generated files
-```
-
-## Current Schema Status
-
-### Base Types ✅
-- Primitives (UUID, Timestamp, OperationId, ProgressToken)
-- System types (SystemType, VerbosityMode, RelationType)
-
-### Core Schemas ✅
-- Error responses with error code taxonomy
-- Progress metrics and notifications
-- Cancellation tokens
-- Operation state management
-
-### Data Schemas ✅
-- Entity and field definitions
-- Relationship graphs
-- Aggregate definitions
-- Seed templates with DAG execution
-
-### Adapter Schemas ✅
-- Base adapter configuration
-- PostgreSQL adapter
-- Salesforce adapter
-- MongoDB adapter
-
-### MCP Schemas ✅
-- Tool definitions
-- Notification types
-
-## Error Code Ranges
+Errors follow a structured taxonomy with specific ranges:
 
 - **1000-1999**: Connection errors
 - **2000-2999**: Authentication errors
@@ -160,15 +98,121 @@ npm run clean         # Clean generated files
 - **5000-5999**: System errors
 - **6000-6999**: Operation errors
 
+Example:
+```cue
+errorResponse: core.#ErrorResponse & {
+    code: 1001
+    message: "Failed to connect to database"
+    context: {
+        operation: "connect"
+        retriesAttempted: 3
+    }
+    suggestion: "Check that the database server is running and accessible"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+```
+
+## Progress Tracking
+
+Progress notifications support multiple verbosity levels:
+
+- **coarse**: Only major stage changes
+- **normal**: Stage + percentage updates
+- **fine**: Detailed metrics + messages
+- **debug**: Everything including metadata
+
+Example:
+```cue
+progress: core.#ProgressNotification & {
+    operationId: "op-550e8400-e29b-41d4-a716-446655440000"
+    progressToken: "pt-550e8400-e29b-41d4-a716-446655440001"
+    stage: "processing"
+    progress: {
+        current: 42
+        total: 100
+        unit: "records"
+        percentage: 42.0
+    }
+    message: "Processing records"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+```
+
+## Cancellation
+
+Cooperative cancellation with clear reasons and sources:
+
+```cue
+cancellationToken: core.#CancellationToken & {
+    isCancellationRequested: true
+    reason: "user_requested"
+    source: "client"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+```
+
+## Generated Outputs
+
+Running `npm run generate` produces:
+
+- `generated/typescript/types/` - TypeScript type definitions
+- `generated/json-schema/` - JSON Schema files
+
+These can be imported by TypeScript/JavaScript projects.
+
+## Examples
+
+See `test/validation/` for complete examples:
+- `error_response.cue` - Error handling examples
+- `progress_notification.cue` - Progress tracking examples
+
+## Architecture
+
+See `docs/architecture/` for detailed architecture diagrams:
+
+- `error-handling-system.mermaid` - Error response structure
+- `error-code-taxonomy.mermaid` - Error code ranges
+- `progress-notification-system.mermaid` - Progress tracking
+- `cancellation-system.mermaid` - Cancellation patterns
+- `operation-state-management.mermaid` - Operation lifecycle
+
+## CUE Best Practices
+
+When using these schemas:
+
+1. **Use Definitions**: All types use `#` prefix (e.g., `#ErrorResponse`)
+2. **Absolute Imports**: Use full module path in imports
+3. **Constraints**: Leverage CUE's validation with `&` and `|`
+4. **Conditional Validation**: Use `if` statements for context-dependent requirements
+
+Example:
+```cue
+import "github.com/thomasbellio/mcp-utils-schema/core"
+
+myError: core.#AuthError & {
+    code: 2001
+    message: "Invalid credentials"
+    suggestion: "Check your username and password"
+    timestamp: "2025-01-15T10:30:00Z"
+}
+```
+
+## Versioning
+
+This project follows semantic versioning:
+
+- **v1.0.x** - Patch: Bug fixes, documentation
+- **v1.x.0** - Minor: New features, backward-compatible
+- **vx.0.0** - Major: Breaking changes
+
 ## Contributing
 
-When adding new schemas:
-1. Review the architecture diagrams in `../docs/architecture/`
-2. Follow the naming conventions and package structure
-3. Add validation constraints where appropriate
-4. Create test fixtures for your schemas
-5. Update this README if adding new schema categories
+Contributions welcome! These are foundational schemas, so changes should be:
+
+1. Backward-compatible when possible
+2. Well-documented with examples
+3. Validated with test fixtures in `test/validation/`
 
 ## License
 
-MIT
+MIT License

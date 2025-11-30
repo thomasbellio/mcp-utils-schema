@@ -1,6 +1,6 @@
 package core
 
-import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/base"
 
 // #LifecycleStatus represents the lifecycle status of an operation
 #LifecycleStatus: "created" | "running" | "paused" | "completed" | "failed" | "cancelled"

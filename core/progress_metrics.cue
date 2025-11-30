@@ -1,6 +1,6 @@
 package core
 
-import "github.com/thomasbellio/mcp-utils-schema/schemas/base"
+import "github.com/thomasbellio/mcp-utils-schema/base"
 
 // #ProgressMetrics represents progress tracking metrics
 #ProgressMetrics: {

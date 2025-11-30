@@ -1,7 +1,11 @@
 {
-  "name": "mcp-data-intelligence-schemas",
-  "version": "0.1.0",
-  "description": "CUE schema definitions for MCP Data Intelligence system",
+  "name": "mcp-utils-schema",
+  "version": "1.0.0",
+  "description": "Reusable CUE schemas for MCP server utilities - error handling, progress tracking, cancellation, and operation state management",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thomasbellio/mcp-utils-schema.git"
+  },
   "scripts": {
     "validate": "./scripts/validate.sh",
     "generate": "./scripts/generate.sh",
@@ -17,9 +21,12 @@
     "cue",
     "schema",
     "mcp",
-    "data-intelligence",
+    "model-context-protocol",
     "typescript",
-    "json-schema"
+    "json-schema",
+    "error-handling",
+    "progress-tracking",
+    "cancellation"
   ],
   "author": "Thomas Bellio",
   "license": "MIT"
