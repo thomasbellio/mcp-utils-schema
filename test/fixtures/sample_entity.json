@@ -1,0 +1,64 @@
+{
+  "name": "users",
+  "fields": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "constraints": [
+        {
+          "type": "unique",
+          "definition": "PRIMARY KEY"
+        }
+      ]
+    },
+    {
+      "name": "username",
+      "type": "string",
+      "nullable": false,
+      "constraints": [
+        {
+          "type": "unique",
+          "definition": "UNIQUE INDEX"
+        }
+      ]
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "nullable": false,
+      "constraints": []
+    },
+    {
+      "name": "created_at",
+      "type": "timestamp",
+      "nullable": false,
+      "constraints": [
+        {
+          "type": "default",
+          "definition": "CURRENT_TIMESTAMP"
+        }
+      ]
+    }
+  ],
+  "primaryKey": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "constraints": []
+    }
+  ],
+  "indexes": [
+    {
+      "name": "idx_username",
+      "fields": ["username"],
+      "unique": true
+    },
+    {
+      "name": "idx_email",
+      "fields": ["email"],
+      "unique": false
+    }
+  ]
+}

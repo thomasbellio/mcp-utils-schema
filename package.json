@@ -1,0 +1,26 @@
+{
+  "name": "mcp-data-intelligence-schemas",
+  "version": "0.1.0",
+  "description": "CUE schema definitions for MCP Data Intelligence system",
+  "scripts": {
+    "validate": "./scripts/validate.sh",
+    "generate": "./scripts/generate.sh",
+    "generate:ts": "./scripts/generate_typescript.sh",
+    "generate:json": "./scripts/generate_json_schema.sh",
+    "clean": "./scripts/clean.sh"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^13.1.2",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "cue",
+    "schema",
+    "mcp",
+    "data-intelligence",
+    "typescript",
+    "json-schema"
+  ],
+  "author": "Thomas Bellio",
+  "license": "MIT"
+}
